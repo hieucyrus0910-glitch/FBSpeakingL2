@@ -1,0 +1,954 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #1a6b5c;
+    --primary-light: #e8f5f1;
+    --primary-mid: #2d9e85;
+    --accent: #e8a020;
+    --accent-light: #fef6e4;
+    --danger: #c0392b;
+    --danger-light: #fdecea;
+    --success: #1a6b5c;
+    --success-light: #e8f5f1;
+    --text: var(--color-text-primary);
+    --text-muted: var(--color-text-secondary);
+    --bg: var(--color-background-primary);
+    --bg-2: var(--color-background-secondary);
+    --bg-3: var(--color-background-tertiary);
+    --border: var(--color-border-tertiary);
+    --border-2: var(--color-border-secondary);
+    --radius: var(--border-radius-md);
+    --radius-lg: var(--border-radius-lg);
+  }
+
+  .app { font-family: 'Nunito', sans-serif; padding: 1rem 0; max-width: 680px; }
+
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.25rem; padding-bottom: 1rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .app-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--primary); }
+  .app-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .lang-toggle { display: flex; gap: 6px; }
+  .lang-btn {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+    border: 0.5px solid var(--border-2);
+    background: transparent; color: var(--text-muted);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .lang-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; }
+  .tab {
+    font-family: 'Nunito', sans-serif;
+    flex: 1; padding: 8px 4px; font-size: 12px; font-weight: 600;
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    background: var(--bg-2); color: var(--text-muted);
+    cursor: pointer; text-align: center; transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .topic-badge {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 3px 10px; border-radius: 20px; margin-bottom: 10px;
+    background: var(--accent-light); color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .question-card {
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem;
+  }
+  .q-number { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+  .q-text { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.5; }
+  .q-viet { font-size: 13px; color: var(--text-muted); margin-top: 6px; font-style: italic; line-height: 1.4; }
+
+  .nav-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .btn {
+    font-family: 'Nunito', sans-serif;
+    padding: 8px 14px; border-radius: var(--radius);
+    border: 0.5px solid var(--border-2); background: var(--bg-2);
+    color: var(--text); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn:hover { background: var(--bg-3); }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn.primary:hover { opacity: 0.9; }
+  .btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.small { padding: 5px 10px; font-size: 12px; }
+  .btn.full { width: 100%; }
+
+  .vocab-panel {
+    background: var(--primary-light); border: 0.5px solid #a8d5c9;
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem;
+  }
+  .panel-title {
+    font-size: 12px; font-weight: 700; color: var(--primary);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .vocab-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .vocab-tag {
+    background: #fff; border: 0.5px solid #a8d5c9;
+    border-radius: 20px; padding: 4px 10px;
+    font-size: 12px; font-weight: 600; color: var(--primary);
+    cursor: pointer; transition: all 0.2s;
+    position: relative;
+  }
+  .vocab-tag:hover { background: var(--primary); color: #fff; }
+  .vocab-tag.used { background: var(--primary); color: #fff; }
+  .vocab-tag.missing { border-color: var(--danger); color: var(--danger); }
+
+  .vocab-tooltip {
+    display: none; position: absolute; bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%); width: 200px;
+    background: var(--bg); border: 0.5px solid var(--border-2);
+    border-radius: var(--radius); padding: 8px 10px;
+    font-size: 11px; color: var(--text); z-index: 10;
+    text-align: left; font-weight: 400; line-height: 1.5;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .vocab-tag:hover .vocab-tooltip { display: block; }
+  .vocab-en { font-weight: 600; color: var(--text); }
+  .vocab-viet { color: var(--primary); font-style: italic; margin-top: 2px; }
+
+  .epact-panel {
+    background: var(--accent-light); border: 0.5px solid #f0c060;
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem;
+  }
+  .epact-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+  .epact-item {
+    background: #fff; border: 0.5px solid #f0c060;
+    border-radius: var(--radius); padding: 8px 6px; text-align: center;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .epact-item:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .epact-letter { font-size: 18px; font-weight: 800; color: var(--accent); display: block; }
+  .epact-item:hover .epact-letter { color: #fff; }
+  .epact-name { font-size: 10px; font-weight: 600; color: var(--text-muted); margin-top: 2px; display: block; }
+  .epact-item:hover .epact-name { color: rgba(255,255,255,0.85); }
+  .epact-detail {
+    display: none; background: var(--bg);
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; margin-top: 8px; font-size: 12px; line-height: 1.6;
+  }
+  .epact-detail.visible { display: block; }
+  .epact-phrases { font-weight: 600; color: var(--primary); }
+  .epact-meaning { color: var(--text-muted); font-style: italic; margin-top: 3px; }
+
+  .timer-bar {
+    background: var(--bg-2); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 12px 1.25rem; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .timer-display {
+    font-size: 28px; font-weight: 800; color: var(--primary);
+    font-family: 'Playfair Display', serif; min-width: 48px;
+  }
+  .timer-display.warning { color: var(--accent); }
+  .timer-display.danger { color: var(--danger); }
+  .timer-track {
+    flex: 1; height: 6px; background: var(--bg-3);
+    border-radius: 3px; overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%; background: var(--primary);
+    border-radius: 3px; transition: width 1s linear, background 0.3s;
+  }
+
+  .answer-area {
+    margin-bottom: 1rem;
+  }
+  .answer-input {
+    width: 100%; min-height: 100px; padding: 12px;
+    border: 0.5px solid var(--border-2); border-radius: var(--radius-lg);
+    background: var(--bg); color: var(--text);
+    font-family: 'Nunito', sans-serif; font-size: 14px; line-height: 1.6;
+    resize: vertical;
+  }
+  .answer-input:focus { outline: none; border-color: var(--primary); }
+  .answer-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  .feedback-panel {
+    display: none; background: var(--bg);
+    border: 0.5px solid var(--border); border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem; margin-bottom: 1rem;
+  }
+  .feedback-panel.visible { display: block; }
+  .feedback-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+
+  .check-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 0; border-top: 0.5px solid var(--border);
+    font-size: 13px;
+  }
+  .check-icon { font-size: 14px; min-width: 18px; }
+  .check-label { font-weight: 600; color: var(--text); }
+  .check-detail { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+  .epact-check-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .epact-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 10px;
+    border-radius: 20px; border: 0.5px solid;
+  }
+  .epact-pill.ok { background: var(--success-light); color: var(--success); border-color: #a8d5c9; }
+  .epact-pill.miss { background: var(--danger-light); color: var(--danger); border-color: #f5c0b8; }
+
+  .vocab-check-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .vocab-pill {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; border: 0.5px solid;
+  }
+  .vocab-pill.ok { background: var(--success-light); color: var(--success); border-color: #a8d5c9; }
+  .vocab-pill.miss { background: var(--bg-2); color: var(--text-muted); border-color: var(--border); }
+
+  .length-pill {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 3px 12px; border-radius: 20px; margin-top: 4px;
+  }
+  .length-pill.good { background: var(--success-light); color: var(--success); }
+  .length-pill.short { background: var(--accent-light); color: var(--accent); }
+  .length-pill.long { background: var(--danger-light); color: var(--danger); }
+
+  .suggestion-box {
+    background: var(--primary-light); border: 0.5px solid #a8d5c9;
+    border-radius: var(--radius); padding: 10px 12px; margin-top: 10px;
+    font-size: 12px; color: var(--primary); line-height: 1.6;
+  }
+
+  .model-answer-section { margin-bottom: 1rem; }
+  .reveal-btn-row { margin-bottom: 6px; }
+  .model-answer-box {
+    display: none; background: var(--bg-2);
+    border: 0.5px solid var(--border); border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem; font-size: 13px; line-height: 1.7; color: var(--text);
+  }
+  .model-answer-box.visible { display: block; }
+  .model-epact-tag {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 4px; margin-right: 3px;
+    background: var(--accent-light); color: var(--accent);
+  }
+
+  .guide-card {
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px;
+  }
+  .guide-letter-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 700; color: var(--primary);
+    float: left; margin-right: 12px; line-height: 1;
+  }
+  .guide-word { font-size: 14px; font-weight: 700; color: var(--text); }
+  .guide-viet { font-size: 12px; color: var(--text-muted); margin: 2px 0 6px; }
+  .guide-phrases { font-size: 12px; color: var(--primary); font-weight: 600; line-height: 1.8; }
+  .guide-phrase-viet { font-size: 11px; color: var(--text-muted); font-style: italic; line-height: 1.6; }
+  .clearfix::after { content: ''; display: table; clear: both; }
+
+  .progress-dots { display: flex; gap: 5px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-2); transition: background 0.2s; }
+  .dot.active { background: var(--primary); }
+  .dot.done { background: var(--primary-mid); }
+</style>
+
+<div class="app">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">IELTS Speaking Part 1 – EPACT Practice App</h2>
+
+  <div class="app-header">
+    <div>
+      <div class="app-title">IELTS Fighter B</div>
+      <div class="app-sub" id="app-sub">Speaking Part 1 · EPACT Trainer · B1–B2</div>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('vi')">VI</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('practice')" id="tab-practice">Practice</button>
+    <button class="tab" onclick="showTab('guide')" id="tab-guide">EPACT Guide</button>
+    <button class="tab" onclick="showTab('vocab')" id="tab-vocab">Vocabulary</button>
+  </div>
+
+  <!-- PRACTICE SECTION -->
+  <div class="section active" id="sec-practice">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div class="progress-dots" id="progress-dots"></div>
+      <button class="btn small" onclick="randomQ()" id="btn-random">&#8635; Random</button>
+    </div>
+
+    <div class="question-card">
+      <div class="q-number" id="q-number">Question 1 of 9</div>
+      <div class="q-text" id="q-text">What is your favorite type of bag? Why?</div>
+      <div class="q-viet" id="q-viet">Loại túi yêu thích của bạn là gì? Tại sao?</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="prevQ()" id="btn-prev">&#8592; Prev</button>
+      <button class="btn" onclick="nextQ()" id="btn-next">Next &#8594;</button>
+      <div style="flex:1"></div>
+      <div class="topic-badge" id="topic-badge">Bags</div>
+    </div>
+
+    <!-- Vocab Suggestions -->
+    <div class="vocab-panel">
+      <div class="panel-title">
+        <span style="font-size:14px">&#127366;</span>
+        <span id="vocab-title">Suggested Vocabulary</span>
+      </div>
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </div>
+
+    <!-- EPACT Hints -->
+    <div class="epact-panel">
+      <div class="panel-title">
+        <span style="font-size:14px">&#9889;</span>
+        <span id="epact-hint-title">EPACT Idea Starters</span>
+        <span style="font-size:10px;color:var(--text-muted);font-weight:400;margin-left:4px;" id="epact-click-hint">(click a letter)</span>
+      </div>
+      <div class="epact-grid" id="epact-grid"></div>
+      <div class="epact-detail" id="epact-detail"></div>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-bar">
+      <div>
+        <div style="font-size:10px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;" id="timer-label">Speaking Timer</div>
+        <div class="timer-display" id="timer-display">20</div>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <button class="btn small primary" onclick="startTimer()" id="btn-start-timer">Start</button>
+        <button class="btn small" onclick="resetTimer()" id="btn-reset-timer">Reset</button>
+      </div>
+    </div>
+
+    <!-- Answer Input -->
+    <div class="answer-area">
+      <textarea class="answer-input" id="answer-input" rows="4" placeholder="Type your answer here (3–4 sentences)..."></textarea>
+      <div class="answer-hint" id="answer-hint">Aim for 3–4 sentences (~15–20 seconds of speaking) · Mục tiêu: 3–4 câu</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn primary full" onclick="checkAnswer()" id="btn-check">Check My Answer &#10003;</button>
+    </div>
+
+    <!-- Feedback -->
+    <div class="feedback-panel" id="feedback-panel">
+      <div class="feedback-title" id="feedback-title">Answer Feedback</div>
+
+      <div class="check-row">
+        <span class="check-icon" id="fb-vocab-icon">&#9744;</span>
+        <div>
+          <div class="check-label" id="fb-vocab-label">Vocabulary Used</div>
+          <div class="vocab-check-grid" id="fb-vocab-grid"></div>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <span class="check-icon" id="fb-epact-icon">&#9744;</span>
+        <div>
+          <div class="check-label" id="fb-epact-label">EPACT Coverage</div>
+          <div class="epact-check-grid" id="fb-epact-grid"></div>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <span class="check-icon" id="fb-len-icon">&#9744;</span>
+        <div>
+          <div class="check-label" id="fb-len-label">Answer Length</div>
+          <div class="length-pill" id="fb-len-pill">–</div>
+          <div class="check-detail" id="fb-len-detail"></div>
+        </div>
+      </div>
+
+      <div class="suggestion-box" id="fb-suggestion"></div>
+    </div>
+
+    <!-- Model Answer -->
+    <div class="model-answer-section">
+      <div class="reveal-btn-row">
+        <button class="btn small" onclick="toggleModel()" id="btn-model">Show Model Answer</button>
+      </div>
+      <div class="model-answer-box" id="model-answer-box"></div>
+    </div>
+
+  </div>
+
+  <!-- GUIDE SECTION -->
+  <div class="section" id="sec-guide">
+    <div style="margin-bottom:1rem;">
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;" id="guide-intro">Use the EPACT strategy to expand your IELTS Speaking Part 1 answers. Each letter gives you a theme to talk about, moving beyond a simple yes/no reply.</p>
+      <p style="font-size:12px;color:var(--primary);margin-top:5px;font-style:italic;" id="guide-intro-vi">Sử dụng chiến lược EPACT để mở rộng câu trả lời IELTS Speaking Part 1. Mỗi chữ cái gợi ý một chủ đề để bạn nói, vượt ra ngoài câu trả lời đơn giản có/không.</p>
+    </div>
+    <div id="guide-cards"></div>
+  </div>
+
+  <!-- VOCAB SECTION -->
+  <div class="section" id="sec-vocab">
+    <div style="margin-bottom:1rem;">
+      <p style="font-size:13px;color:var(--text-muted);" id="vocab-intro">All suggested vocabulary for each topic. Click any word to see its definition.</p>
+      <p style="font-size:12px;color:var(--primary);margin-top:4px;font-style:italic;" id="vocab-intro-vi">Tất cả từ vựng gợi ý cho từng chủ đề. Nhấn vào từ bất kỳ để xem nghĩa.</p>
+    </div>
+    <div id="vocab-all-content"></div>
+  </div>
+
+</div>
+
+<script>
+const DATA = {
+  questions: [
+    {
+      id:0, topic:"Bags", topicVi:"Túi xách",
+      en:"What is your favorite type of bag? Why?",
+      vi:"Loại túi yêu thích của bạn là gì? Tại sao?",
+      vocab:[
+        {w:"tote bag",en:"A large, open-top bag with parallel handles",vi:"túi xách lớn không nắp"},
+        {w:"versatile",en:"Useful in many different situations",vi:"đa năng, tiện dụng"},
+        {w:"roomy",en:"Having a lot of space inside",vi:"rộng rãi, nhiều chỗ"},
+        {w:"durable",en:"Strong and lasts a long time",vi:"bền, chắc chắn"},
+        {w:"trendy",en:"Very fashionable at the moment",vi:"hợp thời trang"},
+        {w:"spacious",en:"Having plenty of room",vi:"có nhiều không gian"},
+        {w:"handy",en:"Convenient and easy to use",vi:"tiện lợi, dễ dùng"},
+        {w:"go-to",en:"The first choice in a given situation",vi:"lựa chọn đầu tiên"},
+      ],
+      model:{
+        en:`My <span class='model-epact-tag'>A</span> absolute go-to is a classic tote bag. <span class='model-epact-tag'>A</span> One definite plus is how roomy and versatile it is — I can fit my laptop, water bottle, and books inside without any fuss. <span class='model-epact-tag'>P</span> Tote bags have been all the rage lately, especially among students and young professionals. <span class='model-epact-tag'>T</span> On a regular basis, I reach for mine whenever I head to class or run errands.`,
+        vi:"Lựa chọn đầu tiên của tôi là túi tote truyền thống. Một ưu điểm rõ ràng là nó rất rộng rãi và đa năng — tôi có thể đựng laptop, bình nước và sách vào mà không gặp khó khăn. Túi tote đang rất thịnh hành, đặc biệt trong giới sinh viên. Hằng ngày, tôi thường cầm túi này khi đi học hoặc đi mua sắm."
+      }
+    },
+    {
+      id:1, topic:"Bags", topicVi:"Túi xách",
+      en:"What kinds of bags do you like to carry?",
+      vi:"Bạn thích mang loại túi nào?",
+      vocab:[
+        {w:"backpack",en:"A bag carried on the back with two straps",vi:"ba lô"},
+        {w:"crossbody",en:"A bag worn across the body on a strap",vi:"túi đeo chéo"},
+        {w:"clutch",en:"A small handbag without a strap",vi:"ví cầm tay nhỏ"},
+        {w:"compact",en:"Conveniently small and efficient",vi:"nhỏ gọn"},
+        {w:"hands-free",en:"Not requiring use of the hands",vi:"không cần dùng tay"},
+        {w:"practical",en:"Useful in real situations rather than just in theory",vi:"thực tiễn, hữu dụng"},
+        {w:"lightweight",en:"Not heavy; easy to carry",vi:"nhẹ, dễ mang"},
+        {w:"statement piece",en:"An item that draws attention to your style",vi:"món đồ thu hút sự chú ý"},
+      ],
+      model:{
+        en:`I tend to gravitate towards practical, lightweight bags depending on my plans. <span class='model-epact-tag'>E</span> As an illustration, on busy days I love a hands-free crossbody bag that keeps my essentials compact. <span class='model-epact-tag'>A</span> An added bonus is that crossbody bags are great for commuting since they keep my hands free. <span class='model-epact-tag'>T</span> From time to time, I also carry a small clutch when I go out in the evening as a statement piece.`,
+        vi:"Tôi thường chọn túi thực dụng và nhẹ tùy theo kế hoạch của mình. Ví dụ, vào những ngày bận rộn, tôi thích túi đeo chéo tiện lợi giúp giữ đồ gọn gàng. Thêm một ưu điểm là túi đeo chéo rất tốt khi đi lại vì giải phóng hai tay. Thỉnh thoảng, tôi cũng mang ví cầm tay nhỏ khi ra ngoài buổi tối như một điểm nhấn thời trang."
+      }
+    },
+    {
+      id:2, topic:"Bags", topicVi:"Túi xách",
+      en:"Do you change your bags often?",
+      vi:"Bạn có thường xuyên thay túi không?",
+      vocab:[
+        {w:"swap out",en:"Replace one thing with another",vi:"thay thế, đổi cái khác"},
+        {w:"match with",en:"Look good together with something",vi:"phối hợp với"},
+        {w:"coordinate",en:"Combine things so they work well together",vi:"phối hợp hài hòa"},
+        {w:"outfit",en:"A set of clothes worn together",vi:"trang phục, bộ đồ"},
+        {w:"wardrobe",en:"A collection of clothes someone owns",vi:"tủ quần áo / bộ sưu tập trang phục"},
+        {w:"capsule",en:"A small, versatile collection of items",vi:"bộ nhỏ gọn đa năng"},
+        {w:"on trend",en:"In line with current fashion",vi:"theo xu hướng hiện tại"},
+        {w:"sticking to",en:"Continuing to use or do the same thing",vi:"gắn bó với, tiếp tục dùng"},
+      ],
+      model:{
+        en:`Honestly, I don't swap out my bags very often — I tend to stick to one or two favourites. <span class='model-epact-tag'>C</span> Worth every penny, a good-quality bag can easily coordinate with most outfits without needing to change daily. <span class='model-epact-tag'>P</span> That said, the idea of a capsule wardrobe is gaining traction, and I've started thinking more about owning fewer, more versatile pieces. <span class='model-epact-tag'>T</span> Once in a blue moon, I'll switch to something more on-trend for a special occasion.`,
+        vi:"Thật ra, tôi không thay túi thường xuyên — tôi thường gắn bó với một hoặc hai chiếc yêu thích. Đáng từng đồng tiền, một chiếc túi chất lượng tốt có thể phối với hầu hết trang phục mà không cần thay đổi hàng ngày. Ngoài ra, khái niệm tủ đồ tối giản đang rất phổ biến, và tôi bắt đầu nghĩ đến việc sở hữu ít đồ hơn nhưng đa năng hơn. Thỉnh thoảng tôi mới đổi sang túi hợp xu hướng cho dịp đặc biệt."
+      }
+    },
+    {
+      id:3, topic:"Jewelry", topicVi:"Trang sức",
+      en:"What type of jewelry do you like?",
+      vi:"Bạn thích loại trang sức nào?",
+      vocab:[
+        {w:"minimalist",en:"Simple, with very little decoration",vi:"tối giản, đơn giản"},
+        {w:"delicate",en:"Fine and intricate in design",vi:"tinh tế, mỏng manh"},
+        {w:"statement jewelry",en:"Bold, eye-catching accessories",vi:"trang sức nổi bật, thu hút"},
+        {w:"heirloom",en:"A valuable item passed down through generations",vi:"đồ gia bảo, truyền lại qua các thế hệ"},
+        {w:"adorn",en:"To decorate or make more attractive",vi:"trang trí, làm đẹp thêm"},
+        {w:"subtle",en:"Not obvious; quiet and elegant",vi:"kín đáo, tinh tế"},
+        {w:"sterling silver",en:"High-quality silver used in jewelry",vi:"bạc cao cấp"},
+        {w:"accessorize",en:"To add accessories to complete an outfit",vi:"phụ kiện hóa, thêm phụ kiện"},
+      ],
+      model:{
+        en:`I'm drawn to minimalist, delicate jewelry rather than anything too flashy. <span class='model-epact-tag'>E</span> As a case in point, I love a thin sterling silver bracelet or a simple chain necklace that subtly adorns the wrist without being too bold. <span class='model-epact-tag'>A</span> One definite plus is that minimal jewelry can accessorize almost any look — casual or formal. <span class='model-epact-tag'>P</span> This understated style has really captured the public's imagination in recent years.`,
+        vi:"Tôi bị thu hút bởi trang sức tối giản, tinh tế hơn là những thứ quá rực rỡ. Ví dụ điển hình, tôi thích vòng tay bạc cao cấp mỏng hoặc dây chuyền đơn giản trang trí cổ tay nhẹ nhàng. Một ưu điểm rõ ràng là trang sức tối giản có thể phối với hầu hết mọi phong cách. Phong cách kín đáo này đã thực sự thu hút công chúng trong những năm gần đây."
+      }
+    },
+    {
+      id:4, topic:"Jewelry", topicVi:"Trang sức",
+      en:"Do you usually buy jewelry?",
+      vi:"Bạn có thường xuyên mua trang sức không?",
+      vocab:[
+        {w:"splurge",en:"Spend more money than usual on something",vi:"tiêu xài nhiều hơn bình thường"},
+        {w:"affordable",en:"Not too expensive; within budget",vi:"giá cả phải chăng"},
+        {w:"investment piece",en:"An item worth paying more for because it lasts",vi:"món đồ đáng đầu tư"},
+        {w:"budget",en:"The amount of money available for spending",vi:"ngân sách, số tiền dự phòng"},
+        {w:"craftsmanship",en:"Skill in making things by hand",vi:"tay nghề, chất lượng thủ công"},
+        {w:"browse",en:"Look at things without planning to buy",vi:"lướt xem, duyệt qua"},
+        {w:"treat oneself",en:"Buy something nice for yourself",vi:"tự thưởng cho bản thân"},
+        {w:"on a budget",en:"Spending carefully with limited money",vi:"tiết kiệm, trong ngân sách hạn hẹp"},
+      ],
+      model:{
+        en:`Not very often, to be honest — I try to stay on a budget. <span class='model-epact-tag'>C</span> Good jewelry can be expensive and I'd rather pay a reasonable price for something timeless than splurge on trends. <span class='model-epact-tag'>T</span> From time to time, I treat myself to an affordable piece that I truly love. <span class='model-epact-tag'>A</span> An added bonus of buying less frequently is that each piece feels more special and meaningful when I do wear it.`,
+        vi:"Thật ra không thường xuyên lắm — tôi cố gắng giữ trong ngân sách. Trang sức tốt có thể đắt và tôi thích trả giá hợp lý cho thứ trường tồn hơn là tiêu xài cho xu hướng. Thỉnh thoảng, tôi tự thưởng cho mình một món đồ giá cả phải chăng mà mình thực sự yêu thích. Thêm một ưu điểm của việc mua ít hơn là mỗi món đồ cảm thấy đặc biệt và có ý nghĩa hơn khi mặc."
+      }
+    },
+    {
+      id:5, topic:"Jewelry", topicVi:"Trang sức",
+      en:"Why do you think some people wear a piece of jewelry for a long time?",
+      vi:"Tại sao bạn nghĩ một số người đeo trang sức trong thời gian dài?",
+      vocab:[
+        {w:"sentimental value",en:"Emotional importance attached to an object",vi:"giá trị tình cảm, ý nghĩa cảm xúc"},
+        {w:"cherish",en:"To feel great affection and care for something",vi:"trân trọng, quý mến"},
+        {w:"symbol",en:"Something that represents an idea or feeling",vi:"biểu tượng, ký hiệu"},
+        {w:"identity",en:"The qualities that make someone who they are",vi:"bản sắc, danh tính"},
+        {w:"commemorate",en:"To remember and honor an event or person",vi:"kỷ niệm, tưởng nhớ"},
+        {w:"attachment",en:"A strong feeling of connection to someone or something",vi:"sự gắn bó, tình cảm sâu sắc"},
+        {w:"passed down",en:"Given from one generation to the next",vi:"truyền lại từ thế hệ này sang thế hệ khác"},
+        {w:"emotional bond",en:"A deep emotional connection",vi:"mối liên kết cảm xúc sâu sắc"},
+      ],
+      model:{
+        en:`I think it's mostly about sentimental value rather than fashion. <span class='model-epact-tag'>E</span> To give you a sense, many people wear rings or necklaces passed down from a grandparent, which commemorate a loved one. <span class='model-epact-tag'>A</span> One definite plus of wearing the same piece long-term is that it becomes part of your identity — a symbol of who you are. <span class='model-epact-tag'>T</span> On a regular basis, these items create an emotional bond that becomes stronger the longer you wear them.`,
+        vi:"Tôi nghĩ chủ yếu là vì giá trị tình cảm hơn là thời trang. Để bạn hình dung, nhiều người đeo nhẫn hoặc dây chuyền được truyền lại từ ông bà, tưởng nhớ người thân yêu. Một ưu điểm rõ ràng của việc đeo cùng một món đồ lâu dài là nó trở thành một phần bản sắc của bạn. Hằng ngày, những vật phẩm này tạo ra mối liên kết cảm xúc ngày càng sâu sắc hơn."
+      }
+    },
+    {
+      id:6, topic:"T-Shirts", topicVi:"Áo phông",
+      en:"Do you like T-shirts with pictures or prints?",
+      vi:"Bạn có thích áo phông có hình ảnh hoặc họa tiết in không?",
+      vocab:[
+        {w:"graphic tee",en:"A T-shirt with a design, image, or text printed on it",vi:"áo phông có in hình / áo phông họa tiết"},
+        {w:"bold print",en:"A large, eye-catching design",vi:"họa tiết in đậm nét, nổi bật"},
+        {w:"express oneself",en:"Show your personality through actions or appearance",vi:"thể hiện bản thân"},
+        {w:"eye-catching",en:"Immediately noticeable; attractive to look at",vi:"bắt mắt, thu hút ánh nhìn"},
+        {w:"plain",en:"Simple; without decoration",vi:"đơn giản, không có họa tiết"},
+        {w:"pop culture",en:"Ideas and activities popular with many people",vi:"văn hóa đại chúng"},
+        {w:"witty",en:"Clever and funny",vi:"hóm hỉnh, thông minh"},
+        {w:"laid-back",en:"Relaxed and easy-going",vi:"thoải mái, không gò bó"},
+      ],
+      model:{
+        en:`Yes, I'm a big fan of graphic tees — I think they're a great way to express oneself. <span class='model-epact-tag'>E</span> As an illustration, I own several T-shirts with witty slogans and pop culture references that always spark conversations. <span class='model-epact-tag'>P</span> Graphic tees have been all the rage for the past few years, especially among young people with a laid-back style. <span class='model-epact-tag'>A</span> One definite plus is that an eye-catching print can turn a simple outfit into something memorable.`,
+        vi:"Có, tôi rất thích áo phông họa tiết — tôi nghĩ chúng là cách tuyệt vời để thể hiện bản thân. Ví dụ, tôi có nhiều áo phông với khẩu hiệu hóm hỉnh và tham chiếu văn hóa đại chúng, luôn khơi dậy cuộc trò chuyện. Áo phông họa tiết đang rất thịnh hành vài năm gần đây, đặc biệt trong giới trẻ. Một ưu điểm là họa tiết bắt mắt có thể biến trang phục đơn giản thành thứ gì đó đáng nhớ."
+      }
+    },
+    {
+      id:7, topic:"T-Shirts", topicVi:"Áo phông",
+      en:"Do you think older people who wear T-shirts are fashionable?",
+      vi:"Bạn có nghĩ người lớn tuổi mặc áo phông trông thời trang không?",
+      vocab:[
+        {w:"age-appropriate",en:"Suitable or expected for a certain age",vi:"phù hợp với độ tuổi"},
+        {w:"timeless",en:"Not affected by the passing of time; always in style",vi:"vượt thời gian, không lỗi thời"},
+        {w:"confident",en:"Feeling sure of yourself and your abilities",vi:"tự tin"},
+        {w:"pull off",en:"Succeed in looking good in something",vi:"mặc đẹp, mặc được"},
+        {w:"effortlessly",en:"Done without difficulty or visible effort",vi:"dễ dàng, tự nhiên"},
+        {w:"ageless",en:"Not looking old; unaffected by age",vi:"không bị ảnh hưởng bởi tuổi tác"},
+        {w:"comfort zone",en:"A place or situation that feels familiar and safe",vi:"vùng an toàn, nơi thoải mái"},
+        {w:"casual chic",en:"A relaxed but stylish look",vi:"phong cách thoải mái nhưng sành điệu"},
+      ],
+      model:{
+        en:`Absolutely — I think fashion is ageless and anyone can pull off a T-shirt with confidence. <span class='model-epact-tag'>E</span> To give you a sense, I've seen older people rock a plain white tee with tailored trousers and look effortlessly chic. <span class='model-epact-tag'>P</span> The "casual chic" style has been gaining traction across all age groups lately. <span class='model-epact-tag'>A</span> One definite plus of a T-shirt is its comfort and timeless simplicity — it never really goes out of style.`,
+        vi:"Tất nhiên — tôi nghĩ thời trang không có tuổi và ai cũng có thể mặc áo phông tự tin. Để bạn hình dung, tôi đã thấy người lớn tuổi mặc áo phông trắng đơn giản với quần tây và trông cực kỳ sành điệu. Phong cách 'casual chic' đang ngày càng phổ biến ở mọi lứa tuổi. Một ưu điểm rõ ràng của áo phông là sự thoải mái và vẻ đơn giản vượt thời gian."
+      }
+    },
+    {
+      id:8, topic:"T-Shirts", topicVi:"Áo phông",
+      en:"Would you buy T-shirts as souvenirs on vacation?",
+      vi:"Bạn có mua áo phông làm quà lưu niệm khi đi du lịch không?",
+      vocab:[
+        {w:"souvenir",en:"Something you buy to remember a place",vi:"quà lưu niệm, đồ kỷ niệm"},
+        {w:"memento",en:"An object kept as a reminder of a person or event",vi:"vật kỷ niệm"},
+        {w:"wearable",en:"Able to be worn; practical as clothing",vi:"có thể mặc được, thực dụng"},
+        {w:"tacky",en:"Cheap-looking and in bad taste",vi:"kém thẩm mỹ, xấu xí"},
+        {w:"keepsake",en:"A small item kept for sentimental reasons",vi:"đồ lưu niệm mang ý nghĩa tình cảm"},
+        {w:"memorable",en:"Worth remembering; distinctive",vi:"đáng nhớ, nổi bật"},
+        {w:"authentic",en:"Real and genuine, not a copy",vi:"thật, chính hãng, đặc trưng"},
+        {w:"local design",en:"A design that reflects the culture of a place",vi:"thiết kế địa phương, mang nét văn hóa vùng miền"},
+      ],
+      model:{
+        en:`Yes, I would! I think a T-shirt is one of the most wearable and meaningful souvenirs you can buy. <span class='model-epact-tag'>E</span> As an illustration, I once bought a tee with an authentic local design from Hội An, and it became a real keepsake. <span class='model-epact-tag'>C</span> They're usually sold at a reasonable price compared to other souvenirs. <span class='model-epact-tag'>A</span> One definite plus is that every time you wear it, it brings back memorable moments from your trip.`,
+        vi:"Có chứ! Tôi nghĩ áo phông là một trong những quà lưu niệm thực dụng và ý nghĩa nhất bạn có thể mua. Ví dụ, tôi đã từng mua áo phông có thiết kế địa phương đặc trưng từ Hội An và nó trở thành vật kỷ niệm thực sự. Chúng thường được bán với giá cả phải chăng hơn các món quà lưu niệm khác. Một ưu điểm là mỗi khi bạn mặc nó, nó gợi nhớ những khoảnh khắc đáng nhớ từ chuyến đi."
+      }
+    }
+  ],
+
+  epact: [
+    {
+      letter:"E", name:"Example", nameVi:"Ví dụ",
+      desc:"Give a concrete example to support your point.",
+      descVi:"Đưa ra ví dụ cụ thể để minh họa quan điểm của bạn.",
+      phrases:["As an illustration…", "To give you a sense…", "As a case in point…"],
+      phrasesVi:["Lấy ví dụ minh họa…", "Để bạn hình dung…", "Như một ví dụ điển hình…"],
+      signals:["as an illustration","to give you a sense","as a case in point","for example","for instance","such as"]
+    },
+    {
+      letter:"P", name:"Popularity", nameVi:"Mức độ phổ biến",
+      desc:"Talk about how popular something is with people in general.",
+      descVi:"Nói về mức độ phổ biến của thứ gì đó với mọi người nói chung.",
+      phrases:["All the rage…", "Gaining traction…", "Capture the public's imagination…"],
+      phrasesVi:["Đang rất hot, thịnh hành…", "Ngày càng phổ biến…", "Thu hút sự chú ý của công chúng…"],
+      signals:["all the rage","gaining traction","public's imagination","popular","trending","widely","most people","everyone"]
+    },
+    {
+      letter:"A", name:"Advantage", nameVi:"Ưu điểm",
+      desc:"Mention a benefit or positive aspect of something.",
+      descVi:"Đề cập đến lợi ích hoặc khía cạnh tích cực của điều gì đó.",
+      phrases:["One definite plus is…", "Reap the benefits…", "An added bonus…"],
+      phrasesVi:["Một ưu điểm rõ ràng là…", "Hưởng được lợi ích…", "Thêm một điểm cộng…"],
+      signals:["one definite plus","added bonus","reap the benefit","advantage","benefit","positive","great thing","upside"]
+    },
+    {
+      letter:"C", name:"Cost", nameVi:"Chi phí / Giá trị",
+      desc:"Discuss the price or value of something.",
+      descVi:"Thảo luận về giá cả hoặc giá trị của thứ gì đó.",
+      phrases:["Reasonable price…", "Pay through the nose…", "Worth every penny…"],
+      phrasesVi:["Giá cả phải chăng…", "Phải trả giá rất cao…", "Đáng từng đồng tiền…"],
+      signals:["reasonable price","worth every penny","pay through the nose","affordable","expensive","cost","price","budget","cheap","pricey"]
+    },
+    {
+      letter:"T", name:"Time", nameVi:"Thời gian / Tần suất",
+      desc:"Say how often or when something happens.",
+      descVi:"Nói về tần suất hoặc thời điểm xảy ra điều gì đó.",
+      phrases:["On a regular basis…", "From time to time…", "Once in a blue moon…"],
+      phrasesVi:["Thường xuyên, đều đặn…", "Thỉnh thoảng…", "Rất hiếm khi…"],
+      signals:["on a regular basis","from time to time","once in a blue moon","regularly","every day","daily","often","frequently","sometimes","rarely","always","usually"]
+    }
+  ]
+};
+
+let lang = 'en';
+let currentQ = 0;
+let activeEpact = null;
+let timerInterval = null;
+let timeLeft = 20;
+let modelVisible = false;
+
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${l}')"]`).classList.add('active');
+  renderAll();
+}
+
+function showTab(t) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + t).classList.add('active');
+  document.getElementById('tab-' + t).classList.add('active');
+  if (t === 'guide') renderGuide();
+  if (t === 'vocab') renderVocabAll();
+}
+
+function renderAll() {
+  renderQuestion();
+  renderVocab();
+  renderEpact();
+  renderProgressDots();
+  renderGuide();
+  renderVocabAll();
+  updateLabels();
+}
+
+function updateLabels() {
+  const t = (en, vi) => lang === 'vi' ? vi : en;
+  document.getElementById('app-sub').textContent = t('Speaking Part 1 · EPACT Trainer · B1–B2', 'Luyện Speaking Part 1 · Chiến lược EPACT · B1–B2');
+  document.getElementById('tab-practice').textContent = t('Practice', 'Luyện tập');
+  document.getElementById('tab-guide').textContent = t('EPACT Guide', 'Hướng dẫn EPACT');
+  document.getElementById('tab-vocab').textContent = t('Vocabulary', 'Từ vựng');
+  document.getElementById('vocab-title').textContent = t('Suggested Vocabulary', 'Từ vựng gợi ý');
+  document.getElementById('epact-hint-title').textContent = t('EPACT Idea Starters', 'Gợi ý ý tưởng EPACT');
+  document.getElementById('epact-click-hint').textContent = t('(click a letter)', '(nhấn vào chữ cái)');
+  document.getElementById('timer-label').textContent = t('Speaking Timer', 'Bộ đếm giờ');
+  document.getElementById('btn-start-timer').textContent = t('Start', 'Bắt đầu');
+  document.getElementById('btn-reset-timer').textContent = t('Reset', 'Đặt lại');
+  document.getElementById('answer-input').placeholder = t('Type your answer here (3–4 sentences)...', 'Nhập câu trả lời của bạn (3–4 câu)...');
+  document.getElementById('answer-hint').textContent = t('Aim for 3–4 sentences (~15–20 seconds of speaking)', 'Mục tiêu: 3–4 câu (~15–20 giây nói)');
+  document.getElementById('btn-check').textContent = t('Check My Answer ✓', 'Kiểm tra câu trả lời ✓');
+  document.getElementById('btn-random').textContent = t('⟳ Random', '⟳ Ngẫu nhiên');
+  document.getElementById('btn-prev').textContent = t('← Prev', '← Trước');
+  document.getElementById('btn-next').textContent = t('Next →', 'Tiếp →');
+  document.getElementById('feedback-title').textContent = t('Answer Feedback', 'Phản hồi câu trả lời');
+  document.getElementById('fb-vocab-label').textContent = t('Vocabulary Used', 'Từ vựng đã dùng');
+  document.getElementById('fb-epact-label').textContent = t('EPACT Coverage', 'Mức độ phủ EPACT');
+  document.getElementById('fb-len-label').textContent = t('Answer Length', 'Độ dài câu trả lời');
+  document.getElementById('guide-intro').textContent = t('Use the EPACT strategy to expand your IELTS Speaking Part 1 answers. Each letter gives you a theme to talk about, moving beyond a simple yes/no reply.', 'Sử dụng chiến lược EPACT để mở rộng câu trả lời IELTS Speaking Part 1. Mỗi chữ cái gợi ý một chủ đề để bạn nói, vượt ra ngoài câu trả lời đơn giản có/không.');
+  document.getElementById('guide-intro-vi').style.display = lang === 'vi' ? 'none' : 'block';
+  document.getElementById('vocab-intro').textContent = t('All suggested vocabulary for each topic. Click any word to see its definition.', 'Tất cả từ vựng gợi ý cho từng chủ đề. Nhấn vào từ bất kỳ để xem nghĩa.');
+  document.getElementById('vocab-intro-vi').style.display = lang === 'vi' ? 'none' : 'block';
+  const modelBtn = document.getElementById('btn-model');
+  if (modelBtn) modelBtn.textContent = t(modelVisible ? 'Hide Model Answer' : 'Show Model Answer', modelVisible ? 'Ẩn câu trả lời mẫu' : 'Hiện câu trả lời mẫu');
+}
+
+function renderQuestion() {
+  const q = DATA.questions[currentQ];
+  document.getElementById('q-number').textContent = (lang === 'vi' ? 'Câu ' : 'Question ') + (currentQ + 1) + (lang === 'vi' ? ' / ' : ' of ') + DATA.questions.length;
+  document.getElementById('q-text').textContent = q.en;
+  document.getElementById('q-viet').textContent = q.vi;
+  document.getElementById('q-viet').style.display = lang === 'en' ? 'block' : 'none';
+  document.getElementById('topic-badge').textContent = lang === 'vi' ? q.topicVi : q.topic;
+  document.getElementById('feedback-panel').classList.remove('visible');
+  document.getElementById('model-answer-box').classList.remove('visible');
+  modelVisible = false;
+  activeEpact = null;
+  document.getElementById('epact-detail').classList.remove('visible');
+  document.getElementById('epact-detail').innerHTML = '';
+}
+
+function renderProgressDots() {
+  const c = document.getElementById('progress-dots');
+  c.innerHTML = '';
+  DATA.questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === currentQ ? ' active' : '');
+    c.appendChild(d);
+  });
+}
+
+function renderVocab() {
+  const q = DATA.questions[currentQ];
+  const g = document.getElementById('vocab-grid');
+  g.innerHTML = '';
+  q.vocab.forEach(v => {
+    const tag = document.createElement('div');
+    tag.className = 'vocab-tag';
+    tag.innerHTML = v.w + '<div class="vocab-tooltip"><div class="vocab-en">' + v.en + '</div><div class="vocab-viet">' + v.vi + '</div></div>';
+    g.appendChild(tag);
+  });
+}
+
+function renderEpact() {
+  const g = document.getElementById('epact-grid');
+  g.innerHTML = '';
+  DATA.epact.forEach((e, i) => {
+    const item = document.createElement('div');
+    item.className = 'epact-item';
+    item.onclick = () => toggleEpact(i);
+    item.innerHTML = '<span class="epact-letter">' + e.letter + '</span><span class="epact-name">' + (lang === 'vi' ? e.nameVi : e.name) + '</span>';
+    g.appendChild(item);
+  });
+}
+
+function toggleEpact(i) {
+  const detail = document.getElementById('epact-detail');
+  const e = DATA.epact[i];
+  if (activeEpact === i) {
+    activeEpact = null;
+    detail.classList.remove('visible');
+    detail.innerHTML = '';
+    return;
+  }
+  activeEpact = i;
+  const phrasesHTML = e.phrases.map((p, idx) =>
+    '<span style="display:block">&#8226; ' + p + (lang === 'en' ? '' : ' <em style="color:var(--text-muted);font-size:10px">(' + e.phrasesVi[idx] + ')</em>') + '</span>'
+  ).join('');
+  detail.innerHTML = '<div class="epact-phrases">' + phrasesHTML + '</div>' +
+    (lang === 'en' ? '<div class="epact-meaning">' + e.desc + '</div>' : '<div class="epact-meaning">' + e.descVi + '</div>');
+  detail.classList.add('visible');
+}
+
+function nextQ() { currentQ = (currentQ + 1) % DATA.questions.length; renderAll(); resetTimer(); document.getElementById('answer-input').value = ''; }
+function prevQ() { currentQ = (currentQ - 1 + DATA.questions.length) % DATA.questions.length; renderAll(); resetTimer(); document.getElementById('answer-input').value = ''; }
+function randomQ() {
+  let n;
+  do { n = Math.floor(Math.random() * DATA.questions.length); } while (n === currentQ);
+  currentQ = n;
+  renderAll(); resetTimer();
+  document.getElementById('answer-input').value = '';
+}
+
+function startTimer() {
+  if (timerInterval) return;
+  const btn = document.getElementById('btn-start-timer');
+  btn.textContent = lang === 'vi' ? 'Đang chạy…' : 'Running…';
+  btn.disabled = true;
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) { clearInterval(timerInterval); timerInterval = null; btn.textContent = lang === 'vi' ? 'Hết giờ!' : 'Time up!'; }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timeLeft = 20;
+  updateTimerDisplay();
+  const btn = document.getElementById('btn-start-timer');
+  btn.textContent = lang === 'vi' ? 'Bắt đầu' : 'Start';
+  btn.disabled = false;
+}
+
+function updateTimerDisplay() {
+  const d = document.getElementById('timer-display');
+  const f = document.getElementById('timer-fill');
+  d.textContent = Math.max(0, timeLeft);
+  const pct = Math.max(0, (timeLeft / 20) * 100);
+  f.style.width = pct + '%';
+  d.className = 'timer-display';
+  f.style.background = 'var(--primary)';
+  if (timeLeft <= 10 && timeLeft > 5) { d.classList.add('warning'); f.style.background = 'var(--accent)'; }
+  else if (timeLeft <= 5) { d.classList.add('danger'); f.style.background = 'var(--danger)'; }
+}
+
+function checkAnswer() {
+  const answer = document.getElementById('answer-input').value.toLowerCase().trim();
+  if (!answer) {
+    alert(lang === 'vi' ? 'Vui lòng nhập câu trả lời trước!' : 'Please type your answer first!');
+    return;
+  }
+  const q = DATA.questions[currentQ];
+
+  // 1. Vocab check
+  const usedVocab = [], missingVocab = [];
+  q.vocab.forEach(v => {
+    if (answer.includes(v.w.toLowerCase())) usedVocab.push(v.w);
+    else missingVocab.push(v.w);
+  });
+
+  // 2. EPACT check
+  const epactResults = DATA.epact.map(e => ({
+    letter: e.letter, name: e.name, nameVi: e.nameVi,
+    found: e.signals.some(s => answer.includes(s))
+  }));
+
+  // 3. Length check
+  const words = answer.split(/\s+/).filter(w => w).length;
+  const sentences = (answer.match(/[.!?]+/g) || []).length;
+  let lengthKey, lengthLabel, lengthLabelVi;
+  if (sentences < 2 || words < 20) { lengthKey = 'short'; lengthLabel = 'Too short'; lengthLabelVi = 'Quá ngắn'; }
+  else if (sentences <= 5 && words <= 80) { lengthKey = 'good'; lengthLabel = 'Good length'; lengthLabelVi = 'Độ dài tốt'; }
+  else { lengthKey = 'long'; lengthLabel = 'Too long'; lengthLabelVi = 'Quá dài'; }
+
+  // Render feedback
+  const panel = document.getElementById('feedback-panel');
+  panel.classList.add('visible');
+
+  // Vocab
+  const vGrid = document.getElementById('fb-vocab-grid');
+  vGrid.innerHTML = '';
+  q.vocab.forEach(v => {
+    const p = document.createElement('span');
+    const used = usedVocab.includes(v.w);
+    p.className = 'vocab-pill ' + (used ? 'ok' : 'miss');
+    p.textContent = (used ? '✓ ' : '') + v.w;
+    vGrid.appendChild(p);
+  });
+  document.getElementById('fb-vocab-icon').textContent = usedVocab.length > 0 ? '✅' : '❌';
+
+  // EPACT
+  const eGrid = document.getElementById('fb-epact-grid');
+  eGrid.innerHTML = '';
+  let epactFound = 0;
+  epactResults.forEach(r => {
+    const p = document.createElement('span');
+    p.className = 'epact-pill ' + (r.found ? 'ok' : 'miss');
+    p.textContent = r.letter + ' – ' + (lang === 'vi' ? r.nameVi : r.name) + (r.found ? ' ✓' : ' ✗');
+    eGrid.appendChild(p);
+    if (r.found) epactFound++;
+  });
+  document.getElementById('fb-epact-icon').textContent = epactFound >= 2 ? '✅' : '❌';
+
+  // Length
+  const lPill = document.getElementById('fb-len-pill');
+  lPill.className = 'length-pill ' + lengthKey;
+  lPill.textContent = lang === 'vi' ? lengthLabelVi : lengthLabel;
+  const lDetail = document.getElementById('fb-len-detail');
+  const countMsg = (lang === 'vi' ? `${sentences} câu · ${words} từ · Mục tiêu: 3–4 câu` : `${sentences} sentences · ${words} words · Target: 3–4`);
+  lDetail.textContent = countMsg;
+
+  // Suggestion
+  const missing = epactResults.filter(r => !r.found);
+  const suggestion = document.getElementById('fb-suggestion');
+  if (missing.length > 0) {
+    const names = missing.slice(0, 2).map(r => lang === 'vi' ? r.nameVi : r.name).join(lang === 'vi' ? ' hoặc ' : ' or ');
+    suggestion.innerHTML = lang === 'vi'
+      ? `&#128073; Hãy thử thêm <strong>${names}</strong> để cải thiện câu trả lời của bạn!`
+      : `&#128073; Try adding a <strong>${names}</strong> element to improve your answer!`;
+  } else {
+    suggestion.innerHTML = lang === 'vi'
+      ? '&#127881; Xuất sắc! Bạn đã sử dụng nhiều yếu tố EPACT!'
+      : '&#127881; Excellent! You used multiple EPACT elements!';
+  }
+}
+
+function toggleModel() {
+  modelVisible = !modelVisible;
+  const box = document.getElementById('model-answer-box');
+  const btn = document.getElementById('btn-model');
+  const q = DATA.questions[currentQ];
+  if (modelVisible) {
+    box.classList.add('visible');
+    box.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">' +
+      (lang === 'vi' ? 'Câu trả lời mẫu' : 'Model Answer') + '</div>' +
+      '<div style="margin-bottom:10px;line-height:1.7;">' + q.model.en + '</div>' +
+      (lang === 'en' ? '' : '<div style="font-size:12px;color:var(--text-muted);font-style:italic;border-top:0.5px solid var(--border);padding-top:8px;margin-top:8px;line-height:1.7;">' + q.model.vi + '</div>');
+    btn.textContent = lang === 'vi' ? 'Ẩn câu trả lời mẫu' : 'Hide Model Answer';
+  } else {
+    box.classList.remove('visible');
+    btn.textContent = lang === 'vi' ? 'Hiện câu trả lời mẫu' : 'Show Model Answer';
+  }
+}
+
+function renderGuide() {
+  const c = document.getElementById('guide-cards');
+  c.innerHTML = '';
+  DATA.epact.forEach(e => {
+    const card = document.createElement('div');
+    card.className = 'guide-card clearfix';
+    card.innerHTML = '<div class="guide-letter-big">' + e.letter + '</div>' +
+      '<div class="guide-word">' + e.name + ' · ' + e.nameVi + '</div>' +
+      '<div class="guide-viet">' + (lang === 'en' ? e.desc : e.descVi) + '</div>' +
+      '<div class="guide-phrases">' + e.phrases.join(' · ') + '</div>' +
+      (lang === 'en' ? '' : '<div class="guide-phrase-viet">' + e.phrasesVi.join(' · ') + '</div>');
+    c.appendChild(card);
+  });
+}
+
+function renderVocabAll() {
+  const c = document.getElementById('vocab-all-content');
+  c.innerHTML = '';
+  const topics = {};
+  DATA.questions.forEach(q => {
+    const key = q.topic;
+    if (!topics[key]) topics[key] = { topic: q.topic, topicVi: q.topicVi, vocab: [] };
+    q.vocab.forEach(v => {
+      if (!topics[key].vocab.find(x => x.w === v.w)) topics[key].vocab.push(v);
+    });
+  });
+  Object.values(topics).forEach(t => {
+    const sec = document.createElement('div');
+    sec.style.marginBottom = '1rem';
+    sec.innerHTML = '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--primary);margin-bottom:8px;">' +
+      t.topic + (lang === 'en' ? '' : ' · ' + t.topicVi) + '</div>';
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+    t.vocab.forEach(v => {
+      const tag = document.createElement('div');
+      tag.className = 'vocab-tag';
+      tag.style.position = 'relative';
+      tag.innerHTML = v.w + '<div class="vocab-tooltip"><div class="vocab-en">' + v.en + '</div><div class="vocab-viet">' + v.vi + '</div></div>';
+      grid.appendChild(tag);
+    });
+    sec.appendChild(grid);
+    c.appendChild(sec);
+  });
+}
+
+renderAll();
+</script>
